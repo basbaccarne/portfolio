@@ -9,7 +9,8 @@
 #   SUPABASE_URL       e.g. https://abcdefgh.supabase.co
 #   SUPABASE_ANON_KEY  the publishable (or "anon public") key
 #   TEAM_EMAIL         e-mail of the one team user in Supabase
-# Set them under Settings -> Secrets and variables -> Actions -> Variables.
+# Set them under Settings -> Secrets and variables -> Actions -> Variables
+# (adding them as Secrets there works too).
 name: Publish site
 
 on:
@@ -30,9 +31,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-      VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-      VITE_TEAM_EMAIL: ${{ vars.TEAM_EMAIL }}
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || secrets.SUPABASE_ANON_KEY }}
+      VITE_TEAM_EMAIL: ${{ vars.TEAM_EMAIL || secrets.TEAM_EMAIL }}
     steps:
       - uses: actions/checkout@v4
 
