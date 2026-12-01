@@ -2,9 +2,9 @@
 --
 -- Run this once in the SQL editor of your Supabase project. It is safe to run again.
 --
--- BEFORE you run it: replace the address on the "insert into public.team_login" line
--- near the bottom with the e-mail of the single team user you create under
--- Authentication -> Users (the one whose password is the shared team password).
+-- BEFORE you run it: create the single team user under Authentication -> Users
+-- (its password is the shared team password). This file then lets in exactly that user:
+-- the first user of the project. Nothing in this file needs editing.
 --
 -- Access model: one shared team password. The app signs in as that one user. Only that
 -- e-mail address may read or write, so somebody who signs up on their own gets nothing.
@@ -89,6 +89,16 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- REPLACE THIS ADDRESS with the e-mail of your team user, then run the file.
+-- The team user: the first user created in this project. Only filled in once, so
+-- running this file again never lets in anyone who signed up later.
+-- To use another address instead: delete the row in Table Editor -> team_login and
+-- insert the new e-mail there.
 -- ---------------------------------------------------------------------------
-insert into public.team_login (email) values ('portfolio-team@example.org') on conflict do nothing;
+insert into public.team_login (email)
+select email from auth.users
+where email is not null and not exists (select 1 from public.team_login)
+order by created_at
+limit 1;
+
+-- Shows who was let in. If this is empty, create the team user first and run the file again.
+select email as team_user from public.team_login;

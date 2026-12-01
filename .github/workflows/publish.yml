@@ -1,0 +1,74 @@
+# Builds the app and publishes it as a website on GitHub Pages.
+#
+# Runs by itself after every change to the main branch, and can be started by hand
+# from the Actions tab ("Publish site" -> "Run workflow").
+#
+# Without the three repository variables below the site is a demo with made-up data
+# that stays in each visitor's own browser. With them, it connects to your Supabase
+# project and asks for the team password.
+#   SUPABASE_URL       e.g. https://abcdefgh.supabase.co
+#   SUPABASE_ANON_KEY  the publishable (or "anon public") key
+#   TEAM_EMAIL         e-mail of the one team user in Supabase
+# Set them under Settings -> Secrets and variables -> Actions -> Variables.
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      VITE_TEAM_EMAIL: ${{ vars.TEAM_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the settings
+        run: |
+          n=0
+          for v in VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY VITE_TEAM_EMAIL; do
+            if [ -n "$(echo "${!v}" | tr -d '[:space:]')" ]; then n=$((n+1)); fi
+          done
+          if [ "$n" = 0 ]; then
+            echo "::notice::No Supabase settings found: publishing the demo with made-up data."
+          elif [ "$n" != 3 ]; then
+            echo "::error::Only $n of the 3 variables SUPABASE_URL, SUPABASE_ANON_KEY and TEAM_EMAIL are set. Add the missing one(s) under Settings -> Secrets and variables -> Actions -> Variables, then run this again."
+            exit 1
+          else
+            echo "::notice::Supabase settings found: publishing the shared version (asks for the team password)."
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

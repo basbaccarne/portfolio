@@ -357,3 +357,8 @@ button.add-select { display: inline-flex; align-items: center; gap: 4px; }
 .row.dragged { opacity: .45; }
 .row.group.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
 .row.group.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+
+/* ---------- Demo banner (shown when no shared database is connected) ---------- */
+.demo-banner { flex: none; margin: 10px 0 0; padding: 8px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--accent) 9%, white); color: var(--ink); font-size: .9em; }
+.demo-banner b { color: var(--accent); }
+.demo-banner .link-btn { margin-left: 8px; }

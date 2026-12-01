@@ -217,7 +217,7 @@ export const initials = (name: string) =>
 /* ---------- State ---------- */
 const KEY = 'portfolio-prototype-v9'
 /** With a shared database configured, nothing is kept in this browser: the data comes from there. */
-const REMOTE = !!(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY && import.meta.env.VITE_TEAM_EMAIL)
+const REMOTE = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_TEAM_EMAIL'].every(k => String(import.meta.env[k] ?? '').trim())
 /** Fill in anything a stored or imported dataset may lack, so older files keep working. */
 export function normalise(input: Partial<Data>): Data {
   const d: Data = { people: input.people ?? [], projects: input.projects ?? [], assignments: input.assignments ?? [], phds: input.phds ?? [] }

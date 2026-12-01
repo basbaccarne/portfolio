@@ -15,9 +15,10 @@ import { state, normalise, orderChanged, type Data } from './store'
  * "pos" is the shared row order. It is only rewritten when someone reorders (or undoes,
  * or imports); ordinary edits keep the position the database already has.
  */
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
-const teamEmail = import.meta.env.VITE_TEAM_EMAIL as string | undefined
+// Forgiving about how the values were pasted: spaces, a trailing slash or the "/rest/v1" API path.
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '')
+const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim()
+const teamEmail = (import.meta.env.VITE_TEAM_EMAIL as string | undefined)?.trim()
 
 export const remote = !!(url && anonKey && teamEmail)
 const supabase = remote ? createClient(url!, anonKey!) : null

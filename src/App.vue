@@ -81,6 +81,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 <template>
   <Gate v-if="remote && (status === 'locked' || status === 'loading')" />
   <div v-else class="app">
+    <div v-if="!remote" class="demo-banner">
+      <b>Demo</b> with made-up people and projects. Try anything: your changes stay in this browser only and nobody else sees them.
+      <button class="link-btn" @click="resetDemo">Start over</button>
+    </div>
     <header class="topbar">
       <div class="brand"><span class="mark" />Portfolio</div>
 

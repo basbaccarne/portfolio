@@ -2,6 +2,10 @@
 
 A planning tool for a research cluster: who works on which project, who is paid from what, and how many days were actually worked. One timeline grid, read in three ways.
 
+**Try it:** [live demo](https://basbaccarne.github.io/portfolio/) with made-up data. Changes stay in your own browser.
+
+**Want your own copy, without any technical knowledge?** Use [portfolio-starter](https://github.com/basbaccarne/portfolio-starter): a step-by-step guide that only needs a web browser.
+
 ## What it does
 
 **Three tabs**
@@ -64,7 +68,7 @@ To share one dataset with a team, connect a [Supabase](https://supabase.com/) pr
 
 1. Create a Supabase project.
 2. Under Authentication → Users, add one user and tick "Auto Confirm User". Its e-mail is the team login and its password is the shared team password.
-3. Open `supabase/schema.sql`, replace the address on the last line with that e-mail, and run the file in the SQL editor.
+3. Paste `supabase/schema.sql` into the SQL editor and run it. It lets in the first user of the project, so create the team user before running it.
 4. Copy `.env.example` to `.env.local` and fill in the project URL, the anon key and the team e-mail. Never put the password in a file.
 5. Restart the app. It now asks for the team password, loads from the database, saves every change and follows changes made by others.
 
@@ -73,6 +77,12 @@ Each browser stays signed in until someone clicks "Sign out" at the bottom right
 Only the listed e-mail can read or write; the rule is in `supabase/schema.sql`. With a database configured, nothing is stored in the browser except personal preferences (house style, unit, hidden items). When two people edit the same row at the same moment, the last save wins.
 
 ## Hosting
+
+### Demo on GitHub Pages
+
+`.github/workflows/publish.yml` builds the app and publishes it on GitHub Pages after every push to `main`. This repository sets no Supabase variables, so it publishes the demo. In a copy that sets the repository variables `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `TEAM_EMAIL`, the same workflow publishes the shared version. Pages must be switched on once: Settings → Pages → Source: GitHub Actions.
+
+### Any web server
 
 The app is a static site that talks to Supabase from the visitor's browser, so any web server that serves files will do. Nothing runs on the server.
 
