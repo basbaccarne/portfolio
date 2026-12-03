@@ -326,6 +326,11 @@ button.add-select { display: inline-flex; align-items: center; gap: 4px; }
 
 /* ---------- Work that counts toward a PhD ---------- */
 .cell.phdw .chip::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: color-mix(in srgb, var(--accent) 75%, black); }
+/* The cap inside a cell: appears on hover or selection, stays when marked. */
+.cell-cap { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); z-index: 2; display: grid; place-items: center; width: 18px; height: 20px; border-radius: var(--r-sm); color: var(--muted); opacity: 0; cursor: pointer; }
+.cell:hover .cell-cap, .cell.sel .cell-cap, .cell-cap.on { opacity: 1; }
+.cell-cap.on { color: color-mix(in srgb, var(--accent) 75%, black); }
+.cell-cap:hover { background: #fff; color: var(--accent); }
 .chip.phdw { border: 1px solid color-mix(in srgb, var(--accent) 35%, white); }
 .chip.phdw i { background: color-mix(in srgb, var(--accent) 14%, white); }
 .fcell.out { background: var(--off); }
@@ -362,3 +367,8 @@ button.add-select { display: inline-flex; align-items: center; gap: 4px; }
 .demo-banner { flex: none; margin: 10px 0 0; padding: 8px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--accent) 9%, white); color: var(--ink); font-size: .9em; }
 .demo-banner b { color: var(--accent); }
 .demo-banner .link-btn { margin-left: 8px; }
+
+/* Narrow windows: always keep room for two lines, so the grid does not shift under the mouse when the text changes. */
+@media (max-width: 1400px) {
+  .statusbar { height: calc(2 * 1.45em + 22px); line-height: 1.45; overflow: hidden; }
+}

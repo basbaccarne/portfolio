@@ -147,6 +147,7 @@ function cellEnter(r: Row, q: number) {
 /* ---------- Plain-language readout (shown in the status bar) ---------- */
 const hover = ref<string | null>(null)
 const funding = computed(() => state.lens === 'funding')
+const planning = computed(() => state.lens === 'plan') // the only lens where work is marked as PhD work
 const n0 = (v: number) => fmt(v) || '0'
 /** One amount in the chosen unit, followed by its translation into the other one. */
 const both = (pm: number) => (unit.value === 'days' ? `${show(pm)} days = ${n0(pm)} PM` : `${n0(pm)} PM = ${days(pm)} days`)
@@ -194,7 +195,7 @@ function cellInfo(r: Row, a: number, b: number) {
   const diff = differs(r.a, lo) ? ` · differs: ${amount(plannedOf(r.a, lo))} planned, ${amount(fundedOf(r.a, lo))} paid` : ''
   const first = r.person.name.split(' ')[0]
   const tail = markAt(r.a.overlap, lo) && !funding.value ? `overlaps ${first}'s other work, so it is not added to their load` : `${first}'s quarter: ${gapText(balanceOf(r.person, lo))}`
-  const phd = markAt(r.a.phdWork, lo) ? ` · counts toward ${first}'s PhD` : ''
+  const phd = planning.value && markAt(r.a.phdWork, lo) ? ` · counts toward ${first}'s PhD` : ''
   return `${head}${what}${diff}${phd} · ${tail}`
 }
 /* ---------- Marks: overlapping effort, and work that counts toward a PhD ----------
@@ -231,6 +232,24 @@ function markTitle(r: Row, key: MarkKey) {
 function mark(r: Row, key: MarkKey) {
   toggleMark(r.a.id, key, selQuarters(r))
   scroller.value?.focus({ preventScroll: true })
+}
+/** Offer the cap inside a cell when there is effort in it and the person's PhD runs that quarter (or it is already marked). */
+function canMarkPhd(r: Row, t: number) {
+  if (!planning.value || !inSpan(r, t)) return false
+  if (markAt(r.a.phdWork, toQ(t))) return true
+  const phd = phdOf(r.person.id)
+  return !!phd && toQ(t) >= phd.start && toQ(t) <= phd.end && valueOf(r.a, t) > 0
+}
+/** The cap inside a cell: that quarter, or every selected quarter when the cell is part of a selection. */
+function markCell(r: Row, t: number) {
+  toggleMark(r.a.id, 'phdWork', inSel(r.a.id, t) ? selQuarters(r) : [toQ(t)])
+  hover.value = cellInfo(r, t, t)
+  scroller.value?.focus({ preventScroll: true })
+}
+function cellMarkTitle(r: Row, t: number) {
+  const when = whenText(inSel(r.a.id, t) ? selQuarters(r) : [toQ(t)])
+  const first = r.person.name.split(' ')[0]
+  return markAt(r.a.phdWork, toQ(t)) ? `${when} counts toward ${first}'s PhD. Click to undo.` : `Count ${when} toward ${first}'s PhD`
 }
 /** The "From projects" row of a PhD: one quarter, or a month in days for actuals. */
 const phdWork = (phd: Phd, t: number) => phdWorkOf(phd, t, actuals.value ? 'actuals' : 'plan')
@@ -700,7 +719,7 @@ function teamBalance(q: number): Balance {
                   <span v-if="!g.project" class="meta">{{ tagOf(r.project) }}</span>
                 </button>
                 <button
-                  v-if="phdOf(r.person.id) || markAny(r.a.phdWork)"
+                  v-if="planning && (phdOf(r.person.id) || markAny(r.a.phdWork))"
                   class="icon-btn" :class="markAny(r.a.phdWork) ? 'lap-on' : 'reveal'"
                   :title="markTitle(r, 'phdWork')" @pointerdown.prevent @click="mark(r, 'phdWork')"
                 ><GraduationCap :size="14" /></button>
@@ -716,7 +735,7 @@ function teamBalance(q: number): Balance {
                   :class="{
                     out: !inSpan(r, q), sel: inSel(r.a.id, q), diff: marked(r, q),
                     over: !!valueOf(r.a, q) && !markAt(r.a.overlap, toQ(q)) && balanceOf(r.person, q).over,
-                    lap: inSpan(r, q) && markAt(r.a.overlap, toQ(q)), phdw: inSpan(r, q) && markAt(r.a.phdWork, toQ(q)),
+                    lap: inSpan(r, q) && markAt(r.a.overlap, toQ(q)), phdw: planning && inSpan(r, q) && markAt(r.a.phdWork, toQ(q)),
                   }"
                   :style="{ '--c': colorOf(r.project.color) }"
                   @pointerdown="cellDown($event, r, q)" @pointerenter="cellEnter(r, q)" @dblclick="startEdit(null)"
@@ -727,6 +746,12 @@ function teamBalance(q: number): Balance {
                   />
                   <span v-else-if="valueOf(r.a, q) || (!actuals && differs(r.a, q))" class="chip" :class="{ zero: !valueOf(r.a, q) }"><i :style="{ width: share(valueOf(r.a, q)) }" /><b>{{ disp(valueOf(r.a, q)) || '0' }}</b></span>
                   <span v-else-if="actuals && inSpan(r, q) && plannedDays(r.a, q)" class="chip ghost" title="Planned, not reported yet"><b>{{ fmt(plannedDays(r.a, q)) }}</b></span>
+                  <button
+                    v-if="canMarkPhd(r, q) && !(editing && sel?.aid === r.a.id && sel.a === q)"
+                    class="cell-cap" :class="{ on: markAt(r.a.phdWork, toQ(q)) }" tabindex="-1" :title="cellMarkTitle(r, q)"
+                    :aria-label="cellMarkTitle(r, q)" :aria-pressed="markAt(r.a.phdWork, toQ(q))"
+                    @pointerdown.stop @dblclick.stop @click.stop="markCell(r, q)"
+                  ><GraduationCap :size="13" /></button>
                 </div>
               </div>
             </div>
