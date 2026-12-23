@@ -4,7 +4,7 @@ A planning tool for a research cluster: who works on which project, who is paid 
 
 **Try it:** [live demo](https://basbaccarne.github.io/portfolio/) with made-up data. Changes stay in your own browser.
 
-**Want your own copy, without any technical knowledge?** Use [portfolio-starter](https://github.com/basbaccarne/portfolio-starter): a step-by-step guide that only needs a web browser.
+**Want your own copy for a UGent team, without any technical knowledge?** Use [portfolio-starter](https://github.com/basbaccarne/portfolio-starter): a ready-made download for your UGent web space, with a step-by-step guide.
 
 ## What it does
 
